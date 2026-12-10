@@ -1,0 +1,51 @@
+{
+  "sample_rules": "same as src/train.py; test = target window inside 2024",
+  "samples": {
+    "train": 187015,
+    "val": 65740,
+    "test": 63802
+  },
+  "train_mean_target": 0.6287120232323428,
+  "rollcorr_lookback_days": 180,
+  "xgb_features": [
+    "corr_10",
+    "corr_30",
+    "corr_60",
+    "corr_90",
+    "corr_180",
+    "vol30_a",
+    "vol30_b",
+    "btc_corr30_a",
+    "btc_corr30_b",
+    "btc_vol30"
+  ],
+  "xgb_params": {
+    "learning_rate": 0.05,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "objective": "reg:squarederror",
+    "eval_metric": "mae",
+    "early_stopping_rounds": 50,
+    "random_state": 0
+  },
+  "xgb_max_depth": 3,
+  "xgb_n_trees": 46,
+  "mae": {
+    "mean": {
+      "val_mae": 0.162829,
+      "test_mae": 0.198886
+    },
+    "rollcorr": {
+      "val_mae": 0.146798,
+      "test_mae": 0.190711
+    },
+    "rollcorr30": {
+      "val_mae": 0.173531,
+      "test_mae": 0.205632
+    },
+    "xgb": {
+      "val_mae": 0.142887,
+      "test_mae": 0.183882
+    }
+  }
+}
