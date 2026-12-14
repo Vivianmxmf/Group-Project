@@ -22,6 +22,7 @@ class CNNModel(nn.Module):
         return self.output(features.mean(dim=2)).squeeze(-1)
 
 def parameter_count(model: nn.Module):
+    ''' count the number of parameters in the given model '''
     return sum(p.numel() for p in model.parameters())
 
 
