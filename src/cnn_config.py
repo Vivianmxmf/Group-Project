@@ -6,7 +6,7 @@ trained exactly like RNN, GRU and LSTM. Only the layer settings are new.
 
 from .config import PACKAGE_ROOT
 
-CHANNELS = 6            # similar number of inputs
+CHANNELS = 6
 KERNEL_SIZE = 3
 DILATIONS = (1, 2, 4)
 
