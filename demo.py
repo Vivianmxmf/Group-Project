@@ -1,5 +1,13 @@
 import argparse
 import json
+import os
+
+# PyTorch and XGBoost each ship their own OpenMP library. On Apple-silicon Macs,
+# using both in one process can crash with a segmentation fault. Loading XGBoost
+# first and using one OpenMP thread avoids the clash; the demo is small, so speed
+# is unaffected.
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+import xgboost  # noqa: F401,E402
 
 import pandas as pd
 import torch
