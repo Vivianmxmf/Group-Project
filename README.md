@@ -43,7 +43,7 @@ Saved 12 forecasts to results/demo_predictions.csv
 
 The last digits can differ slightly between machines. The 30- and 60-day RNNs give the same value: a single-layer RNN barely retains inputs older than about 30 days (vanishing gradients), so the extra history does not reach its output. The GRU and LSTM do use it.
 
-Pretrained files are included in `checkpoints/`. Direct downloads: [recurrent_weights.pt](https://raw.githubusercontent.com/Vivianmxmf/Group-Project/main/checkpoints/recurrent_weights.pt), [cnn_weights.pt](https://raw.githubusercontent.com/Vivianmxmf/Group-Project/main/checkpoints/cnn_weights.pt), [xgb_model.json](https://raw.githubusercontent.com/Vivianmxmf/Group-Project/main/checkpoints/xgb_model.json). Save downloads under these names in `checkpoints/`. [Recurrent weights on Google Drive](https://drive.google.com/file/d/1O2H6ACc4bj6ejieY2Goq4yB69Wuv0Hgu/view?usp=drive_link).
+Pretrained files are included in `checkpoints/`. All four are also in a shared [Google Drive folder](https://drive.google.com/drive/folders/1eH_jqCib3itHxzlo2RKH-dJgK9Swa9BG). Direct downloads from GitHub: [recurrent_weights.pt](https://raw.githubusercontent.com/Vivianmxmf/Group-Project/main/checkpoints/recurrent_weights.pt), [cnn_weights.pt](https://raw.githubusercontent.com/Vivianmxmf/Group-Project/main/checkpoints/cnn_weights.pt), [xgb_model.json](https://raw.githubusercontent.com/Vivianmxmf/Group-Project/main/checkpoints/xgb_model.json), [xgb_model_meta.json](https://raw.githubusercontent.com/Vivianmxmf/Group-Project/main/checkpoints/xgb_model_meta.json). Save downloads under these names in `checkpoints/`.
 
 For custom recurrent inputs or checkpoints, use `python src/main.py --input path/to/returns.csv --checkpoint path/to/weights.pt`.
 
