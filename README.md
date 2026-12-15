@@ -22,6 +22,27 @@ python demo.py
 
 Loads saved weights and reads `demo/sample_returns.csv` (BTC/ETH). Prints 12 forecasts and saves `results/demo_predictions.csv`: six RNN/GRU/LSTM forecasts, two CNN forecasts, XGBoost, the training mean, and 30/180-day rolling correlations. Neural models use seed 11. XGBoost and rolling 180 also read earlier history from `data/`, ending on the same input date. Outputs are correlations in [-1, 1] for December 12–31, 2023; this demonstrates inference, not test-set performance.
 
+Expected output (values rounded; the CSV keeps nine decimals):
+
+```text
+     model window_days  predicted_correlation
+       rnn          30               0.671624
+       rnn          60               0.671624
+       gru          30               0.674741
+       gru          60               0.675816
+      lstm          30               0.680529
+      lstm          60               0.680931
+       cnn          30               0.701329
+       cnn          60               0.608345
+      mean                           0.628712
+rollcorr30          30               0.791164
+  rollcorr         180               0.784150
+       xgb                           0.719608
+Saved 12 forecasts to results/demo_predictions.csv
+```
+
+The last digits can differ slightly between machines. The 30- and 60-day RNNs give the same value: a single-layer RNN barely retains inputs older than about 30 days (vanishing gradients), so the extra history does not reach its output. The GRU and LSTM do use it.
+
 Pretrained files are included in `checkpoints/`. Direct downloads: [recurrent_weights.pt](https://raw.githubusercontent.com/Vivianmxmf/Group-Project/main/checkpoints/recurrent_weights.pt), [cnn_weights.pt](https://raw.githubusercontent.com/Vivianmxmf/Group-Project/main/checkpoints/cnn_weights.pt), [xgb_model.json](https://raw.githubusercontent.com/Vivianmxmf/Group-Project/main/checkpoints/xgb_model.json). Save downloads under these names in `checkpoints/`. [Recurrent weights on Google Drive](https://drive.google.com/file/d/1O2H6ACc4bj6ejieY2Goq4yB69Wuv0Hgu/view?usp=drive_link).
 
 For custom recurrent inputs or checkpoints, use `python src/main.py --input path/to/returns.csv --checkpoint path/to/weights.pt`.
@@ -37,6 +58,33 @@ For custom recurrent inputs or checkpoints, use `python src/main.py --input path
 | `results/` | Predictions, MAE tables, feature importance, portfolio tables/figures |
 
 Log returns are converted to simple returns. Training targets end by December 2022; validation targets lie within 2023 and test targets within 2024. Incomplete input/target windows are excluded. Neural scaling uses training data; settings use validation data.
+
+## Results
+
+Test set: 63,802 pair-days in 2024 (same samples for every method). Mean absolute error of the predicted 20-day correlation:
+
+| Method | Test MAE, mean of five runs | Test MAE, five-run average forecast |
+|---|---|---|
+| XGBoost | 0.1839 | 0.1839 |
+| GRU, 60 days | 0.1887 | 0.1877 |
+| 1D CNN, 60 days | 0.1895 | 0.1888 |
+| 1D CNN, 30 days | 0.1899 | 0.1895 |
+| GRU, 30 days | 0.1901 | 0.1899 |
+| Rolling correlation, 180 days | 0.1907 | 0.1907 |
+| LSTM, 30 / 60 days | 0.1909 | 0.1906 |
+| RNN, 30 / 60 days | 0.1917 | 0.1914 |
+| Training mean | 0.1989 | 0.1989 |
+| Rolling correlation, 30 days | 0.2056 | 0.2056 |
+
+Baselines and XGBoost are single deterministic runs, so both columns match. Portfolio results use the five-run average forecasts (`results/portfolio/summary_test.csv`).
+
+Portfolios, 2024 (five coins every 20 days, 18 periods):
+
+- Portfolios picked by the learned models had annualized volatility of 65–71%, against 65% for holding all 20 coins. Rolling-correlation picks reached 60–62%, and picking with perfect knowledge of future correlations reached 60%.
+- The picked coins moved together less (realized correlation 0.46–0.57 against 0.64 for all coins), so the diversification ratio rose to at most 1.31 (all coins: 1.26). Each picked coin was more volatile on its own, which offset the gain.
+- The training-mean forecast is the same for every pair, so its portfolio is a fixed basket (ADA, ATOM, AVAX, BNB, BTC) rather than a forecast-based choice.
+
+Takeaways: longer history mattered more than recurrence, and better correlation forecasts alone did not lower portfolio risk, because each coin's own volatility matters too.
 
 ## Reproduce
 
