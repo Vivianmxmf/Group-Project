@@ -14,6 +14,7 @@ from .config import (
     BATCH_SIZE,
     CHECKPOINT_PATH,
     DATA_START,
+    HIDDEN_SIZE,
     HORIZON_DAYS,
     LEARNING_RATE,
     MAX_EPOCHS,
@@ -97,13 +98,19 @@ def training_examples(data_path: Path, window: int) -> tuple:
     return x_train, torch.from_numpy(y_train.astype(np.float32)), x_val, y_val, scale
 
 
-def fit(architecture: str, window: int, seed: int, data_path: Path) -> dict:
+def fit(
+    architecture: str,
+    window: int,
+    seed: int,
+    data_path: Path,
+    hidden_size: int = HIDDEN_SIZE,
+) -> dict:
     x_train, y_train, x_val, y_val, scale = training_examples(data_path, window)
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     torch.manual_seed(seed)
     shuffle = torch.Generator().manual_seed(seed)
-    model = MODEL_CLASSES[architecture]()
+    model = MODEL_CLASSES[architecture](hidden_size)
     optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
     count = len(y_train)
     best_mse = np.inf
@@ -157,7 +164,8 @@ def fit(architecture: str, window: int, seed: int, data_path: Path) -> dict:
         "device": "cpu",
     }
     return checkpoint_bundle(
-        scale, {checkpoint_key(architecture, window, seed): run}, training
+        scale, {checkpoint_key(architecture, window, seed): run}, training,
+        hidden_size=hidden_size,
     )
 
 
@@ -166,15 +174,17 @@ def main() -> None:
     parser.add_argument("--model", required=True, choices=MODEL_CLASSES)
     parser.add_argument("--window", required=True, type=int, choices=WINDOWS)
     parser.add_argument("--seed", type=int, default=SEEDS[0], choices=SEEDS)
+    parser.add_argument("--hidden-size", type=int, choices=(8, 16, 32), default=HIDDEN_SIZE)
     parser.add_argument("--data", type=Path, default=TRAINING_DATA)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     key = checkpoint_key(args.model, args.window, args.seed)
-    save_path = args.output or PACKAGE_ROOT / "results" / f"retrained_{key}.pt"
+    suffix = "" if args.hidden_size == HIDDEN_SIZE else f"_hidden{args.hidden_size}"
+    save_path = args.output or PACKAGE_ROOT / "results" / f"retrained_{key}{suffix}.pt"
     if save_path.resolve() == CHECKPOINT_PATH:
         parser.error("Choose a different path to preserve the bundled checkpoint.")
     try:
-        bundle = fit(args.model, args.window, args.seed, args.data)
+        bundle = fit(args.model, args.window, args.seed, args.data, hidden_size=args.hidden_size)
         save_path.parent.mkdir(parents=True, exist_ok=True)
         torch.save(bundle, save_path)
     except (OSError, ValueError) as exc:
