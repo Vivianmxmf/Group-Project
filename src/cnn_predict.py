@@ -51,6 +51,7 @@ def predict_all(
                 pred = pair_forecasts(model, inputs[split])
                 seed_preds[split].append(pred)
                 row[f"{split}_mae"] = float(np.abs(pred - targets[split]).mean())
+                row[f"{split}_rmse"] = float(np.sqrt(np.square(pred - targets[split]).mean()))
                 if save_seeds:
                     save_predictions(
                         parts[split], pred,
@@ -62,6 +63,7 @@ def predict_all(
         for split in SPLITS:
             mean_pred = np.mean(seed_preds[split], axis=0)
             row[f"{split}_mae"] = float(np.abs(mean_pred - targets[split]).mean())
+            row[f"{split}_rmse"] = float(np.sqrt(np.square(mean_pred - targets[split]).mean()))
             path = PREDICTIONS_DIR / f"pred_{name}{window}_{split}.csv"
             save_predictions(parts[split], mean_pred, path)
             print(f"Saved {path.name}")

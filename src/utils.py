@@ -15,11 +15,16 @@ def checkpoint_key(architecture: str, window_days: int, seed: int) -> str:
     return f"{architecture}_{window_days}_seed{seed}"
 
 
-def checkpoint_bundle(training_scale: float, models: dict, training: dict) -> dict:
+def checkpoint_bundle(
+    training_scale: float,
+    models: dict,
+    training: dict,
+    hidden_size: int = HIDDEN_SIZE,
+) -> dict:
     return {
         "format_version": CHECKPOINT_VERSION,
         "training_scale": training_scale,
-        "hidden_size": HIDDEN_SIZE,
+        "hidden_size": hidden_size,
         "horizon_days": HORIZON_DAYS,
         "models": models,
         "training": training,
